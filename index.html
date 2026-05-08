@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视觉交互射击游戏</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #videoElement {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        #gameCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: none;
+        }
+
+        #startScreen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            font-size: 24px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 30px;
+            border-radius: 20px;
+            z-index: 10;
+        }
+
+        #scoreBoard {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            z-index: 5;
+        }
+
+        #gestureStatus {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            color: white;
+            font-size: 16px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 10px;
+            z-index: 5;
+        }
+
+        .target {
+            position: absolute;
+            border-radius: 50%;
+            transition: none;
+            pointer-events: none;
+        }
+
+        .wood-target {
+            background: #8B4513;
+            border: 3px solid #654321;
+        }
+
+        .swan-target {
+            background: #FFB6C1;
+            border: 3px solid #FF69B4;
+        }
+
+        .red-target {
+            background: #FF0000;
+            border: 3px solid #CC0000;
+        }
+
+        .rare-target {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            border: 3px solid #FF8C00;
+            animation: pulse 1s infinite;
+        }
+
+        .blindbox-target {
+            background: linear-gradient(45deg, #9370DB, #BA55D3);
+            border: 3px solid #8A2BE2;
+            animation: mystery 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes mystery {
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.05) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+
+        .hit-effect {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: hitBurst 0.5s ease-out forwards;
+        }
+
+        @keyframes hitBurst {
+            0% {
+                transform: scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        .score-popup {
+            position: absolute;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+            pointer-events: none;
+            animation: scoreFloat 1.5s ease-out forwards;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        @keyframes scoreFloat {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <video id="videoElement" autoplay></video>
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="startScreen">
+            <h1>🎯 视觉交互射击游戏</h1>
+            <p>请将手放在摄像头前，张开食指和大拇指进入游戏</p>
+            <p>👆✌️ 进入游戏模式</p>
+            <p>👆👍 射击模式（食指伸出，大拇指合上）</p>
+        </div>
+
+        <div id="scoreBoard" style="display: none;">
+            <div>得分: <span id="score">0</span></div>
+            <div>等级: <span id="level">1</span></div>
+        </div>
+
+        <div id="gestureStatus" style="display: none;">
+            <div>手势状态: <span id="gestureText">检测中...</span></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1640029074/camera_utils.min.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
